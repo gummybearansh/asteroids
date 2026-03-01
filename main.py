@@ -54,7 +54,12 @@ def main():
                 print("Game Over")
                 sys.exit()
 
-
+        for asteroid in asteroids: 
+            for shot in shots: 
+                if asteroid.collides_with(shot):
+                    log_event("asteroid_shot")
+                    asteroid.split()
+                    shot.kill()
 
         # will pause the game loop until 1/60th of a second passes
         # also returns how much time has elapsed since the last time it was called (delta time) in milliseconds
