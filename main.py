@@ -1,8 +1,11 @@
+import sys
 import pygame
-
-from constants import PLAYER_RADIUS, SCREEN_HEIGHT, SCREEN_WIDTH
-from logger import log_state
 from player import Player
+from asteroid import Asteroid
+from asteroidfield import AsteroidField
+from constants import SCREEN_HEIGHT, SCREEN_WIDTH, PLAYER_RADIUS
+from logger import log_state, log_event
+from shot import Shot
 
 
 def main():
@@ -16,7 +19,19 @@ def main():
     clock = pygame.time.Clock()
     dt = 0
 
+    # empty groups
+    updatable = pygame.sprite.Group()
+    drawable = pygame.sprite.Group()
+    asteroids = pygame.sprite.Group()
+    shots = pygame.sprite.Group()
+
+    Shot.containers = (shots, updatable, drawable)
+    AsteroidField.containers = (updatable) #type: ignore
+    Asteroid.containers = (asteroids, updatable, drawable) # type: ignore
+    Player.containers = (updatable, drawable) # type: ignore
+
     player = Player(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2)
+    asteroid_field = AsteroidField()
 
     while True:
         log_state()
@@ -27,8 +42,19 @@ def main():
                 return
 
         screen.fill("black")
-        player.update(dt)
-        player.draw(screen)
+
+        for item in updatable: 
+            item.update(dt)
+        for item in drawable: 
+            item.draw(screen)
+
+        for item in asteroids: 
+            if item.collides_with(player):
+                log_event("player_hit")
+                print("Game Over")
+                sys.exit()
+
+
 
         # will pause the game loop until 1/60th of a second passes
         # also returns how much time has elapsed since the last time it was called (delta time) in milliseconds
